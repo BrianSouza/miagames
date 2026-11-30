@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:miagames/app.dart';
+import 'package:miagames/core/audio/narrator.dart';
 import 'package:miagames/core/storage/progress_store.dart';
 import 'package:miagames/core/widgets/game_tile.dart';
 import 'package:miagames/core/widgets/mia_avatar.dart';
@@ -31,12 +32,7 @@ void main() {
   Future<void> openParentsArea(WidgetTester tester) async {
     await tester.tap(find.byTooltip('Área dos pais'));
     await tester.pumpAndSettle();
-    final question = tester.widget<Text>(find.textContaining('Quanto é')).data!;
-    final numbers = RegExp(
-      r'\d+',
-    ).allMatches(question).map((m) => int.parse(m[0]!));
-    await tester.tap(find.text('${numbers.reduce((a, b) => a + b)}'));
-    await tester.pumpAndSettle();
+    await typeAnswer(tester, answerOf(shownQuestion(tester)));
   }
 
   testWidgets('Home lista os jogos do registry', (tester) async {
@@ -87,6 +83,16 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('a trilha não tem texto para os pais (fica na Área dos pais)', (
+    tester,
+  ) async {
+    await tester.pumpWidget(app());
+    await openPicker(tester);
+
+    final memory = findGameById('memory')!;
+    expect(find.text(memory.hintFor(GameDifficulty.level1)), findsNothing);
+  });
+
   testWidgets('tocar no jogo fala o nome e mostra a trilha de 6 níveis', (
     tester,
   ) async {
@@ -102,7 +108,8 @@ void main() {
     expect(find.byIcon(Icons.lock_rounded), findsNWidgets(5));
     final rating = tester.widget<StarRating>(find.byType(StarRating));
     expect(rating.stars, 0);
-    expect(find.text('Letras e números até 5 · 4 pares'), findsOneWidget);
+    // o que cada nível traz fica na Área dos pais, não na trilha
+    expect(find.text('Letras e números até 5 · 4 pares'), findsNothing);
   });
 
   testWidgets('cada nível abre com 2 estrelas no anterior', (tester) async {
@@ -639,6 +646,61 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Efeitos sonoros'), findsNothing);
+    });
+
+    testWidgets('sem voz em português, avisa os pais e marca a engrenagem', (
+      tester,
+    ) async {
+      narrator.voice = VoiceSupport.missing;
+      await tester.pumpWidget(app());
+      await tester.pumpAndSettle();
+
+      final badge = tester.widget<Badge>(
+        find.byKey(const Key('parents-badge')),
+      );
+      expect(badge.isLabelVisible, isTrue);
+
+      await openParentsArea(tester);
+      expect(find.byKey(const Key('voice-warning')), findsOneWidget);
+      expect(find.text('Falta a voz em português'), findsOneWidget);
+      expect(find.textContaining('Português (Brasil)'), findsOneWidget);
+    });
+
+    testWidgets('só com a voz de Portugal, avisa que falta a do Brasil', (
+      tester,
+    ) async {
+      narrator.voice = VoiceSupport.otherPortuguese;
+      await tester.pumpWidget(app());
+      await openParentsArea(tester);
+
+      expect(find.text('Falta a voz do Brasil'), findsOneWidget);
+    });
+
+    testWidgets('com a voz do Brasil, nada de aviso nem marca', (tester) async {
+      await tester.pumpWidget(app());
+      await tester.pumpAndSettle();
+
+      final badge = tester.widget<Badge>(
+        find.byKey(const Key('parents-badge')),
+      );
+      expect(badge.isLabelVisible, isFalse);
+
+      await openParentsArea(tester);
+      expect(find.byKey(const Key('voice-warning')), findsNothing);
+    });
+
+    testWidgets('mostra o que cada nível traz, que a criança não lê', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(800, 3000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(app());
+      await openParentsArea(tester);
+
+      final memory = findGameById('memory')!;
+      final hint = memory.hintFor(GameDifficulty.level1);
+      expect(find.text('Nível 1 · $hint'), findsOneWidget);
     });
 
     testWidgets('liga e desliga voz e sons', (tester) async {

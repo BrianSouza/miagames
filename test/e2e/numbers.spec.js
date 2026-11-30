@@ -85,7 +85,7 @@ test.describe('números de dois algarismos na carta', () => {
 
     await game.cards().nth(index).click();
 
-    expect(await game.spoken()).toEqual(['Cinquenta']);
+    expect(await game.spoken()).toEqual([Logic.INSTRUCTION, 'Cinquenta']);
     await expect(game.cards().nth(index)).toHaveAttribute('aria-label', 'Número 50');
   });
 
@@ -97,8 +97,8 @@ test.describe('números de dois algarismos na carta', () => {
 
     await game.cards().nth(index).click();
 
-    expect(await game.spoken()).toEqual([Logic.numberName(Number(symbols[index]))]);
-    expect((await game.spoken())[0]).toContain(' e ');
+    expect(await game.spoken()).toEqual([Logic.INSTRUCTION, Logic.numberName(Number(symbols[index]))]);
+    expect((await game.spoken())[1]).toContain(' e ');
   });
 
   test('ao achar o par de um número, a voz repete o nome e elogia', async ({ game }) => {

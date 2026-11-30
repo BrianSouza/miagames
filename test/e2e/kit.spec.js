@@ -29,9 +29,10 @@ test.describe('cabeçalho', () => {
     await expect(game.page.locator('#progress .dot.done')).toHaveCount(6);
   });
 
-  test('o número de estrelas acompanha o nível e zera ao reiniciar', async ({ game }) => {
+  test('o número de estrelas acompanha o nível (até 8) e zera ao reiniciar', async ({ game }) => {
     await game.open({ level: 6 });
-    await expect(game.page.locator('#progress .dot')).toHaveCount(14);
+    // 14 pares, 8 estrelas: com o "ouvir de novo" no cabeçalho, 14 não caberiam num celular
+    await expect(game.page.locator('#progress .dot')).toHaveCount(8);
 
     const [[a, b]] = await game.pairs();
     await game.flipPair(a, b);
@@ -39,9 +40,14 @@ test.describe('cabeçalho', () => {
     await expect(game.page.locator('#progress .dot.done')).toHaveCount(0);
   });
 
+  test('o botão de reiniciar usa o ícone de reiniciar', async ({ game }) => {
+    await game.open();
+    await expect(game.page.locator('#btn-reset')).toHaveAttribute('data-icon', 'reset');
+  });
+
   test('os botões do cabeçalho são redondos e grandes', async ({ game }) => {
     await game.open();
-    for (const id of ['#btn-back', '#btn-reset']) {
+    for (const id of ['#btn-back', '#btn-listen', '#btn-reset']) {
       const size = await game.page
         .locator(id)
         .evaluate((el) => ({ w: el.offsetWidth, h: el.offsetHeight }));

@@ -47,6 +47,15 @@
     return item.kind === 'letter' ? 'Qual é a letra ' + item.name + '?' : 'Qual é o número ' + name + '?';
   }
 
+  /**
+   * O que a voz diz ao errar: o nome do que a criança tocou ("Bê. Tente de novo!"), para ela
+   * aprender a figura que confundiu. `key` é o símbolo tocado.
+   */
+  function wrongSpeechFor(round, key) {
+    var touched = round.options.filter(function (o) { return o.symbol === key; })[0];
+    return touched ? touched.name + '. Tente de novo!' : 'Tente de novo!';
+  }
+
   /** As respostas das rodadas: sem repetir, com cerca de 60% de letras */
   function pickAnswers(cfg, random) {
     var numberCount = cfg.maxNumber === null ? 0 : Math.round(cfg.rounds * NUMBER_SHARE);
@@ -113,6 +122,7 @@
     HINT_AFTER_MISSES: Quiz.HINT_AFTER_MISSES,
     configFor: configFor,
     promptFor: promptFor,
+    wrongSpeechFor: wrongSpeechFor,
     pickAnswers: pickAnswers,
     pickOptions: pickOptions,
     createGame: createGame,

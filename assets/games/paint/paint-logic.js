@@ -26,12 +26,13 @@
   // do contorno sem contar uma saída (fração do tamanho da letra). brush: a grossura do pincel
   // (fração do tamanho da letra). three/two: o máximo de saídas na partida inteira para 3 e 2
   // estrelas. A exigência CRESCE: o pincel afina, a tolerância encolhe e cabem menos saídas.
+  // A cobertura começa em 70% (quem tem 4 anos cansa antes de cobrir 80% de 5 letras) e sobe até 90%.
   var LEVELS = [
-    { items: 5, pool: 'vowels',   coverage: 0.80, tolerance: 0.10, brush: 0.22, three: 10, two: 20 },
-    { items: 5, pool: 'straight', coverage: 0.82, tolerance: 0.09, brush: 0.20, three: 9,  two: 18 },
-    { items: 5, pool: 'letters',  coverage: 0.85, tolerance: 0.08, brush: 0.18, three: 8,  two: 15 },
-    { items: 5, pool: 'lower',    coverage: 0.87, tolerance: 0.07, brush: 0.16, three: 7,  two: 13 },
-    { items: 5, pool: 'words4',   coverage: 0.88, tolerance: 0.06, brush: 0.14, three: 6,  two: 11 },
+    { items: 5, pool: 'vowels',   coverage: 0.70, tolerance: 0.10, brush: 0.22, three: 10, two: 20 },
+    { items: 5, pool: 'straight', coverage: 0.75, tolerance: 0.09, brush: 0.20, three: 9,  two: 18 },
+    { items: 5, pool: 'letters',  coverage: 0.80, tolerance: 0.08, brush: 0.18, three: 8,  two: 15 },
+    { items: 5, pool: 'lower',    coverage: 0.84, tolerance: 0.07, brush: 0.16, three: 7,  two: 13 },
+    { items: 5, pool: 'words4',   coverage: 0.87, tolerance: 0.06, brush: 0.14, three: 6,  two: 11 },
     { items: 5, pool: 'words6',   coverage: 0.90, tolerance: 0.06, brush: 0.12, three: 5,  two: 9 },
   ];
 

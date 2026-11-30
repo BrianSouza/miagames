@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../modules/game_module.dart';
+import '../widgets/parental_lock.dart';
 
 /// Melhor resultado de um jogo numa dificuldade.
 @immutable
@@ -68,6 +69,9 @@ class ProgressStore extends ChangeNotifier {
   static const _progressPrefix = 'progress.';
   static const _outfitKey = 'outfit.worn';
   static const _statePrefix = 'state.';
+  static const _gateFailuresKey = 'gate.failures';
+  static const _gateLockoutsKey = 'gate.lockouts';
+  static const _gateLockedUntilKey = 'gate.lockedUntil';
 
   static String _recordKey(String gameId, GameDifficulty difficulty) =>
       '$_progressPrefix$gameId.${difficulty.name}';
@@ -110,6 +114,32 @@ class ProgressStore extends ChangeNotifier {
   Future<void> setGameState(String gameId, String json) async {
     await _prefs.setString('$_statePrefix$gameId', json);
     notifyListeners();
+  }
+
+  // ── Bloqueio parental ───────────────────────────────────────────────────────
+
+  /// Os erros e as travas do bloqueio parental. Ficam fora do prefixo
+  /// `progress.`: apagar o progresso não zera as travas.
+  ParentalLock get parentalLock {
+    final until = _prefs.getInt(_gateLockedUntilKey);
+    return ParentalLock(
+      failures: _prefs.getInt(_gateFailuresKey) ?? 0,
+      lockouts: _prefs.getInt(_gateLockoutsKey) ?? 0,
+      lockedUntil: until == null
+          ? null
+          : DateTime.fromMillisecondsSinceEpoch(until),
+    );
+  }
+
+  Future<void> setParentalLock(ParentalLock lock) async {
+    await _prefs.setInt(_gateFailuresKey, lock.failures);
+    await _prefs.setInt(_gateLockoutsKey, lock.lockouts);
+    final until = lock.lockedUntil;
+    if (until == null) {
+      await _prefs.remove(_gateLockedUntilKey);
+    } else {
+      await _prefs.setInt(_gateLockedUntilKey, until.millisecondsSinceEpoch);
+    }
   }
 
   // ── Progresso ───────────────────────────────────────────────────────────────

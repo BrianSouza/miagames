@@ -40,6 +40,9 @@
   var labelFor = Symbols.labelFor;
   var shuffle = Symbols.shuffle;
 
+  /** O que a voz diz ao abrir e no botão "ouvir de novo": quem não lê precisa ouvir o que fazer */
+  var INSTRUCTION = 'Vire duas cartas e encontre as iguais!';
+
   /** Fração de pares que são números; o resto são letras (foco na alfabetização) */
   var NUMBER_SHARE = 0.4;
 
@@ -203,6 +206,7 @@
     LOOKALIKES: LOOKALIKES,
     pickSymbols: pickSymbols,
     CHECK_DELAY_MS: CHECK_DELAY_MS,
+    INSTRUCTION: INSTRUCTION,
     configFor: configFor,
     shuffle: shuffle,
     createGame: createGame,

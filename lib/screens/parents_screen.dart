@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/audio/narrator.dart';
 import '../core/storage/progress_store.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_spacing.dart';
@@ -9,12 +10,14 @@ import '../modules/furniture.dart';
 import '../modules/game_registry.dart';
 import '../modules/outfit_progress.dart';
 
-/// Área dos pais: liga/desliga voz e sons, mostra o progresso e permite
-/// apagá-lo. Só é aberta depois do bloqueio parental.
+/// Área dos pais: liga/desliga voz e sons, avisa se falta a voz em
+/// português, mostra o progresso e permite apagá-lo. Só é aberta depois do
+/// bloqueio parental.
 class ParentsScreen extends StatelessWidget {
-  const ParentsScreen({super.key, required this.store});
+  const ParentsScreen({super.key, required this.store, required this.narrator});
 
   final ProgressStore store;
+  final Narrator narrator;
 
   Future<void> _confirmClear(BuildContext context) async {
     final confirmed = await showDialog<bool>(
@@ -58,6 +61,16 @@ class ParentsScreen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
           children: [
             _SectionTitle('Som'),
+            FutureBuilder<VoiceSupport>(
+              future: narrator.checkVoice(),
+              builder: (context, snapshot) {
+                final support = snapshot.data;
+                if (support == null || !support.needsAttention) {
+                  return const SizedBox.shrink();
+                }
+                return _VoiceWarning(support: support);
+              },
+            ),
             SwitchListTile(
               title: const Text('Voz'),
               subtitle: const Text(
@@ -130,6 +143,81 @@ class ParentsScreen extends StatelessWidget {
   }
 }
 
+/// Aviso de que falta a voz em português do Brasil, com o caminho para
+/// instalar.
+class _VoiceWarning extends StatelessWidget {
+  const _VoiceWarning({required this.support});
+
+  final VoiceSupport support;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final missing = support == VoiceSupport.missing;
+    return Card(
+      key: const Key('voice-warning'),
+      margin: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.xs,
+      ),
+      color: const Color(0xFFFFF4D6),
+      elevation: 0,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.record_voice_over_rounded),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    missing
+                        ? 'Falta a voz em português'
+                        : 'Falta a voz do Brasil',
+                    style: text.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              missing ? _voiceMissingText : _voicePortugalText,
+              style: text.bodyMedium?.copyWith(color: AppColors.textPrimary),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              voiceInstallTip,
+              style: text.bodyMedium?.copyWith(color: AppColors.textSecond),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+const _voiceMissingText =
+    'Este aparelho não tem voz em português instalada. Sem ela, quem ainda '
+    'não lê não ouve as instruções dos jogos.';
+
+const _voicePortugalText =
+    'Este aparelho não tem a voz em português do Brasil, então o app está '
+    'falando com a voz de Portugal.';
+
+/// Como instalar a voz pt-BR (o caminho muda um pouco de aparelho para
+/// aparelho).
+const voiceInstallTip =
+    'Para instalar: no Android, abra as Configurações, procure '
+    '"Conversão de texto em voz" (ou "Texto para fala") e baixe os dados de '
+    'voz em Português (Brasil). No iPhone ou iPad, vá em Ajustes > '
+    'Acessibilidade > Conteúdo Falado > Vozes > Português (Brasil). Depois, '
+    'feche e abra o app de novo.';
+
 class _SectionTitle extends StatelessWidget {
   const _SectionTitle(this.title);
 
@@ -170,8 +258,12 @@ class _RecordTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final r = record;
+    final hint = game.hintFor(difficulty);
     return ListTile(
-      title: Text(difficulty.label),
+      // O que o nível traz (ex.: "Contar de 1 a 10"), que a criança não lê
+      title: Text(
+        hint.isEmpty ? difficulty.label : '${difficulty.label} · $hint',
+      ),
       subtitle: Text(
         r == null
             ? 'Ainda não jogou'

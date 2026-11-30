@@ -53,13 +53,15 @@
     state = Logic.create(furniture, data.state);
     pageIndex = 0;
     renderAll();
+    speak(Logic.INSTRUCTION);   // quem não lê precisa ouvir o que fazer
   });
 
   var speak = Bridge.speak;
   window.GameKit.createHeader({
     onReset: undo,
-    onListen: function () { speak('Arraste os móveis para o quarto da Mia!'); },
+    onListen: function () { speak(Logic.INSTRUCTION); },
     resetLabel: 'Desfazer',
+    resetIcon: 'undo',
   });
 
   var drag = GameDrag.create({

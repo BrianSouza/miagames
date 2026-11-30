@@ -95,7 +95,9 @@ html, body {
   justify-content: center;
   gap: 4px;
 }
+/* min-width: 0 deixa as estrelas encolherem em vez de vazarem sobre os botões numa tela estreita */
 .progress .dot {
+  min-width: 0;
   width: min(28px, 5.2vw);
   height: min(28px, 5.2vw);
   fill: #DFE6E9;
@@ -295,6 +297,25 @@ html, body {
 /* Errou: some de leve (sem vermelho). Acertou: borda verde. */
 .option.wrong { opacity: .35; box-shadow: none; pointer-events: none; }
 .option.correct { background: #EAFFF4; box-shadow: 0 0 0 6px var(--success); }
+
+/* Alto-falante no canto da figura: ouvir a resposta antes de escolher. Ocupa até 30% do lado,
+   para o meio da figura (onde a criança toca para responder) ficar livre. */
+.option { position: relative; }
+.option-speaker {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: clamp(26px, calc(var(--opt-size) * .3), 44px);
+  height: clamp(26px, calc(var(--opt-size) * .3), 44px);
+  border-radius: 50%;
+  background: #EEF4FF;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.option-speaker svg { width: 62%; height: 62%; pointer-events: none; }
+.option.wrong .option-speaker { visibility: hidden; }
 
 /* Letra ou número numa figura (mesma fonte e cores do Jogo da Memória) */
 .option .glyph {

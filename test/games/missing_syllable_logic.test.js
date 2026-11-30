@@ -269,6 +269,10 @@ describe('falas e tela', () => {
     assert.equal(Logic.wrongSpeechFor(bola, 'ca'), 'cá. Tente de novo!');
   });
 
+  test('o alto-falante de uma resposta fala o som da sílaba', () => {
+    assert.equal(Logic.optionSpeechFor({ syllable: 'ca' }), 'cá');
+  });
+
   test('a palavra na tela tem a lacuna no lugar certo, em maiúsculas', () => {
     assert.deepEqual(Logic.displayFor(bola), [
       { text: 'BO', blank: false },

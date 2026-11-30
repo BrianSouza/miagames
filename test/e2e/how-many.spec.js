@@ -153,7 +153,7 @@ test.describe('responder', () => {
     await game.option(wrong0).click();
     await expect(game.option(wrong0)).toHaveClass(/shake/);
     await expect(game.option(wrong0)).toHaveClass(/wrong/);
-    expect((await game.spoken()).at(-1)).toBe('Tente de novo!');
+    expect((await game.spoken()).at(-1)).toBe(Logic.wrongSpeechFor(game.plan.rounds[0], wrong0));
 
     await game.option(await game.wrongSymbol(1)).click();
     await expect(game.option(right)).toHaveClass(/pulse/);
@@ -200,6 +200,36 @@ test.describe('responder', () => {
 
     await expect(game.page.locator('#progress .dot.done')).toHaveCount(0);
     await expect(game.page.locator('.option.correct')).toHaveCount(0);
+  });
+
+  test('o alto-falante de uma figura fala a resposta sem responder', async ({ game }) => {
+    await game.open();
+    const round = game.plan.rounds[0];
+    const key = round.optionKeys.find((k) => k !== round.answerKey);
+    const option = round.options[round.optionKeys.indexOf(key)];
+    const speakers = game.page.locator('.option-speaker');
+    await expect(speakers).toHaveCount(round.optionKeys.length);
+
+    await game.option(key).locator('.option-speaker').click();
+
+    expect((await game.spoken()).at(-1)).toBe(Logic.optionSpeechFor(option, round));
+    await expect(game.page.locator('.option.wrong, .option.correct')).toHaveCount(0);
+    await expect(game.page.locator('#progress .dot.done')).toHaveCount(0);
+
+    // o resto da figura continua respondendo
+    await game.option(round.answerKey).click();
+    await expect(game.option(round.answerKey)).toHaveClass(/correct/);
+  });
+
+  test('o alto-falante tem tamanho de toque e não cobre o meio da figura', async ({ game }) => {
+    await game.open();
+    const box = await game.options().first().boundingBox();
+    const speaker = await game.options().first().locator('.option-speaker').boundingBox();
+    expect(speaker.width).toBeGreaterThanOrEqual(26);
+    const cx = box.x + box.width / 2;
+    const cy = box.y + box.height / 2;
+    const coversCenter = cx >= speaker.x && cx <= speaker.x + speaker.width && cy >= speaker.y && cy <= speaker.y + speaker.height;
+    expect(coversCenter).toBe(false);
   });
 
   test('"Ouvir de novo" e a Mia repetem a pergunta', async ({ game }) => {

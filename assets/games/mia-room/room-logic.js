@@ -198,7 +198,11 @@
     return Math.max(0, item.stars - (Number(totalStars) || 0));
   }
 
+  /** O que a voz diz ao abrir o quarto e no botão "ouvir de novo" */
+  var INSTRUCTION = 'Arraste os móveis para o quarto da Mia!';
+
   return {
+    INSTRUCTION: INSTRUCTION,
     MAX_ITEMS: MAX_ITEMS,
     MAX_HISTORY: MAX_HISTORY,
     SIZES: SIZES,
