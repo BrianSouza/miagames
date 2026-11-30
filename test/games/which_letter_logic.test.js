@@ -189,6 +189,26 @@ describe('promptFor', () => {
   });
 });
 
+describe('wrongSpeechFor', () => {
+  test('ao errar, a voz diz o nome do que a criança tocou', () => {
+    const round = {
+      answer: Symbols.findSymbol('B'),
+      options: ['B', 'D', '7'].map(Symbols.findSymbol),
+    };
+    assert.equal(Logic.wrongSpeechFor(round, 'D'), 'Dê. Tente de novo!');
+    assert.equal(Logic.wrongSpeechFor(round, '7'), 'Sete. Tente de novo!');
+  });
+
+  test('vale para toda figura de uma partida', () => {
+    const state = Logic.createGame(6, { random: () => 0.42 });
+    for (const round of state.rounds) {
+      for (const option of round.options) {
+        assert.equal(Logic.wrongSpeechFor(round, option.symbol), `${option.name}. Tente de novo!`);
+      }
+    }
+  });
+});
+
 describe('answer', () => {
   const game = () => Logic.createGame(1, { random: prng(7) });
   const rightOf = (state) => Logic.currentRound(state).answer.symbol;

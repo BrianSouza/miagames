@@ -23,6 +23,9 @@
    *   layoutStage()            — (opcional) ajusta o resto ao tamanho da tela
    *   wrongSpeech(round, key)  — (opcional) o que a voz diz ao errar (padrão: "Tente de novo!")
    *   onCorrect(round, key)    — (opcional) chamado ao acertar, antes da pausa (ex.: preencher a lacuna)
+   *   optionSpeech(option, round) — (opcional) o que a voz diz no alto-falante do canto de cada figura:
+   *                              a criança ouve uma resposta antes de escolher, sem responder. Só nos
+   *                              jogos em que ouvir não entrega a resposta (não no "Qual é a letra?").
    */
   function start(config) {
     var Logic = config.logic;
@@ -98,7 +101,12 @@
         el.className = 'option';
         el.setAttribute('data-symbol', round.optionKeys[i]);
         config.renderOption(el, option, round);
-        el.addEventListener('click', function () { onOptionClick(round.optionKeys[i]); });
+        if (config.optionSpeech) addSpeaker(el, option, round);
+        el.addEventListener('click', function (e) {
+          // o alto-falante do canto só fala; o resto da figura responde
+          if (e.target.closest && e.target.closest('.option-speaker')) return;
+          onOptionClick(round.optionKeys[i]);
+        });
         optionsEl.appendChild(el);
       });
       if (config.renderStage) config.renderStage(round);
@@ -106,6 +114,21 @@
       setMia('happy');
       statusEl.textContent = 'Rodada ' + (state.index + 1) + ' de ' + state.total + '. ' + prompt();
       speak(prompt());
+    }
+
+    /**
+     * O alto-falante no canto da figura. Fica dentro do botão (sem um botão dentro de outro):
+     * para leitores de tela a figura já se chama pelo nome, então ele é escondido deles.
+     */
+    function addSpeaker(el, option, round) {
+      var speaker = document.createElement('span');
+      speaker.className = 'option-speaker';
+      speaker.setAttribute('aria-hidden', 'true');
+      speaker.innerHTML = root.GameKit.icon('listen');
+      speaker.addEventListener('click', function () {
+        speak(config.optionSpeech(option, round));
+      });
+      el.appendChild(speaker);
     }
 
     /** As figuras de resposta ocupam o melhor arranjo para a área (largura E altura) */

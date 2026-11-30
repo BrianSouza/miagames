@@ -47,6 +47,16 @@
     return (object.feminine ? 'Quantas ' : 'Quantos ') + object.plural + ' tem aqui?';
   }
 
+  /** O que a voz diz ao errar: o número que a criança tocou e um convite a contar de novo */
+  function wrongSpeechFor(round, key) {
+    return Symbols.numberName(Number(key)) + '. Conte de novo!';
+  }
+
+  /** O que a voz diz ao tocar no alto-falante de uma resposta, antes de escolher: o número */
+  function optionSpeechFor(count) {
+    return Symbols.numberName(count);
+  }
+
   /** Quantas fileiras de PER_ROW ocupam `count` objetos */
   function rowsFor(count) {
     return Math.ceil(count / PER_ROW);
@@ -180,6 +190,8 @@
     HINT_AFTER_MISSES: Quiz.HINT_AFTER_MISSES,
     configFor: configFor,
     promptFor: promptFor,
+    wrongSpeechFor: wrongSpeechFor,
+    optionSpeechFor: optionSpeechFor,
     rowsFor: rowsFor,
     pickCounts: pickCounts,
     pickObjects: pickObjects,

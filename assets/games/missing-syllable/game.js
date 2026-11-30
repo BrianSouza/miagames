@@ -65,6 +65,7 @@
     prompt: Logic.promptFor,
     correctSpeech: Logic.correctSpeechFor,
     wrongSpeech: Logic.wrongSpeechFor,
+    optionSpeech: Logic.optionSpeechFor,
     renderOption: function (el, option) {
       var text = option.syllable.toUpperCase();
       el.setAttribute('data-kind', 'letter');

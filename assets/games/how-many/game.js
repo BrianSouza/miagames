@@ -64,6 +64,8 @@
     correctSpeech: function (round) {
       return Logic.numberName(round.count) + '! Muito bem!';
     },
+    wrongSpeech: Logic.wrongSpeechFor,
+    optionSpeech: Logic.optionSpeechFor,
     renderOption: function (el, count) {
       el.setAttribute('data-kind', 'number');
       el.setAttribute('aria-label', String(count));

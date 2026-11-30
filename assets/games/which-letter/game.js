@@ -15,6 +15,7 @@
     correctSpeech: function (round) {
       return round.answer.name + '! Muito bem!';
     },
+    wrongSpeech: Logic.wrongSpeechFor,
     renderOption: function (el, item) {
       el.setAttribute('data-kind', item.kind);
       el.setAttribute('aria-label', (item.kind === 'letter' ? 'Letra ' : 'Número ') + item.symbol);

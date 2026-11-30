@@ -56,6 +56,11 @@
     return Data.sayFor(key) + '. Tente de novo!';
   }
 
+  /** O que a voz diz ao tocar no alto-falante de uma resposta, antes de escolher: o som da sílaba */
+  function optionSpeechFor(option) {
+    return Data.sayFor(option.syllable);
+  }
+
   /** A palavra como aparece na tela: [{ text: 'BO', blank: false }, { text: 'LA', blank: true }] */
   function displayFor(round) {
     return round.syllables.map(function (syllable, i) {
@@ -171,6 +176,7 @@
     promptFor: promptFor,
     correctSpeechFor: correctSpeechFor,
     wrongSpeechFor: wrongSpeechFor,
+    optionSpeechFor: optionSpeechFor,
     displayFor: displayFor,
     formsKnownWord: formsKnownWord,
     candidatesFor: candidatesFor,

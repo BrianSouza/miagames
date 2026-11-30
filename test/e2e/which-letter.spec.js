@@ -97,7 +97,9 @@ test.describe('errar sem castigo', () => {
 
     await expect(game.option(wrong)).toHaveClass(/shake/);
     await expect(game.option(wrong)).toHaveClass(/wrong/);
-    expect((await game.spoken()).at(-1)).toBe('Tente de novo!');
+    // a voz diz o que a criança tocou, para ela aprender a figura que confundiu
+    const touched = game.plan.rounds[0].options.find((o) => o.symbol === wrong);
+    expect((await game.spoken()).at(-1)).toBe(`${touched.name}. Tente de novo!`);
     await expect(game.page.locator('#progress .dot.done')).toHaveCount(0);
 
     await game.tick(500);
@@ -204,6 +206,11 @@ test.describe('ouvir de novo', () => {
     await game.page.click('#asker');
 
     expect(await game.spoken()).toEqual([prompt, prompt]);
+  });
+
+  test('as figuras não têm alto-falante: ouvir entregaria a resposta', async ({ game }) => {
+    await game.open();
+    await expect(game.page.locator('.option-speaker')).toHaveCount(0);
   });
 
   test('o botão tem tamanho de toque e nome para leitores de tela', async ({ game }) => {

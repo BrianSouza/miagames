@@ -150,6 +150,18 @@ describe('promptFor', () => {
   });
 });
 
+describe('voz das respostas', () => {
+  test('ao errar, diz o número tocado e convida a contar de novo', () => {
+    assert.equal(Logic.wrongSpeechFor({ count: 4 }, '3'), 'Três. Conte de novo!');
+    assert.equal(Logic.wrongSpeechFor({ count: 12 }, '13'), 'Treze. Conte de novo!');
+  });
+
+  test('o alto-falante de uma resposta fala o número, sem responder', () => {
+    assert.equal(Logic.optionSpeechFor(5), 'Cinco');
+    assert.equal(Logic.optionSpeechFor(20), 'Vinte');
+  });
+});
+
 describe('fileiras', () => {
   test('os objetos ficam em fileiras de 5', () => {
     assert.equal(Logic.PER_ROW, 5);
