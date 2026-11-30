@@ -108,7 +108,8 @@ void main() {
     expect(find.byIcon(Icons.lock_rounded), findsNWidgets(5));
     final rating = tester.widget<StarRating>(find.byType(StarRating));
     expect(rating.stars, 0);
-    expect(find.text('Letras e números até 5 · 4 pares'), findsOneWidget);
+    // o que cada nível traz fica na Área dos pais, não na trilha
+    expect(find.text('Letras e números até 5 · 4 pares'), findsNothing);
   });
 
   testWidgets('cada nível abre com 2 estrelas no anterior', (tester) async {
