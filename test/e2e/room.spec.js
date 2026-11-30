@@ -82,6 +82,8 @@ test.describe('o quarto', () => {
     await game.open();
     const button = game.page.locator('#btn-reset');
     await expect(button).toHaveAttribute('aria-label', 'Desfazer');
+    // o ícone é o de desfazer, não o círculo de reiniciar dos outros jogos
+    await expect(button).toHaveAttribute('data-icon', 'undo');
     const b = await button.boundingBox();
     expect(b.width).toBeGreaterThanOrEqual(56);
   });

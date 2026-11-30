@@ -40,6 +40,11 @@ test.describe('cabeçalho', () => {
     await expect(game.page.locator('#progress .dot.done')).toHaveCount(0);
   });
 
+  test('o botão de reiniciar usa o ícone de reiniciar', async ({ game }) => {
+    await game.open();
+    await expect(game.page.locator('#btn-reset')).toHaveAttribute('data-icon', 'reset');
+  });
+
   test('os botões do cabeçalho são redondos e grandes', async ({ game }) => {
     await game.open();
     for (const id of ['#btn-back', '#btn-listen', '#btn-reset']) {

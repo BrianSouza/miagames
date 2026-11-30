@@ -61,6 +61,7 @@
     onReset: undo,
     onListen: function () { speak(Logic.INSTRUCTION); },
     resetLabel: 'Desfazer',
+    resetIcon: 'undo',
   });
 
   var drag = GameDrag.create({

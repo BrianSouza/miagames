@@ -13,6 +13,9 @@
     back:   '<path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>',
     reset:  '<path d="M19 12a7 7 0 1 1-2.1-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>' +
             '<path d="M19.5 3.5v5h-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
+    // desfazer: seta para trás que faz a curva (diferente do reiniciar, que é um círculo)
+    undo:   '<path d="M9 14 4 9l5-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '<path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
     listen: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/>' +
             '<path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
     replay: '<path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
@@ -26,7 +29,8 @@
   /**
    * Monta o cabeçalho dentro de `#header`.
    * options: { onReset, onListen (se houver, mostra o botão "ouvir de novo"), maxDots (opcional),
-   *            resetLabel (opcional: o nome do botão para leitores de tela; o padrão é "Reiniciar") }
+   *            resetLabel (opcional: o nome do botão para leitores de tela; o padrão é "Reiniciar"),
+   *            resetIcon (opcional: 'undo' quando o botão desfaz em vez de reiniciar) }
    */
   function createHeader(options) {
     var header = document.getElementById('header');
@@ -36,7 +40,8 @@
       (options.onListen
         ? '<button id="btn-listen" class="icon-btn" aria-label="Ouvir de novo">' + icon('listen') + '</button>'
         : '') +
-      '<button id="btn-reset" class="icon-btn" aria-label="' + (options.resetLabel || 'Reiniciar') + '">' + icon('reset') + '</button>' +
+      '<button id="btn-reset" class="icon-btn" aria-label="' + (options.resetLabel || 'Reiniciar') + '"' +
+        ' data-icon="' + (options.resetIcon || 'reset') + '">' + icon(options.resetIcon || 'reset') + '</button>' +
       '<span id="exit-hint" class="hint hidden" role="status">Segure ← para sair</span>';
 
     var progressEl = document.getElementById('progress');
