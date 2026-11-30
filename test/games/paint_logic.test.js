@@ -188,9 +188,9 @@ describe('pintar', () => {
   });
 
   test('a forma termina com a cobertura do nível', () => {
-    const state = fresh(); // nível 3: 85%
-    assert.equal(Logic.isComplete(state, 849, 1000), false);
-    assert.equal(Logic.isComplete(state, 850, 1000), true);
+    const state = fresh(); // nível 3: 80%
+    assert.equal(Logic.isComplete(state, 799, 1000), false);
+    assert.equal(Logic.isComplete(state, 800, 1000), true);
     assert.equal(Logic.isComplete(state, 0, 0), false, 'forma vazia nunca termina');
   });
 
