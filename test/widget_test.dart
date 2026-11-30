@@ -31,12 +31,7 @@ void main() {
   Future<void> openParentsArea(WidgetTester tester) async {
     await tester.tap(find.byTooltip('Área dos pais'));
     await tester.pumpAndSettle();
-    final question = tester.widget<Text>(find.textContaining('Quanto é')).data!;
-    final numbers = RegExp(
-      r'\d+',
-    ).allMatches(question).map((m) => int.parse(m[0]!));
-    await tester.tap(find.text('${numbers.reduce((a, b) => a + b)}'));
-    await tester.pumpAndSettle();
+    await typeAnswer(tester, answerOf(shownQuestion(tester)));
   }
 
   testWidgets('Home lista os jogos do registry', (tester) async {

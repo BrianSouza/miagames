@@ -45,10 +45,10 @@ class HomeScreen extends StatelessWidget {
   final ProgressStore store;
   final GameScreenBuilder? gameBuilder;
 
-  /// A Área dos pais fica atrás de uma pergunta que crianças pequenas
-  /// não conseguem responder.
+  /// A Área dos pais fica atrás de uma pergunta que crianças de até 7 anos
+  /// não conseguem responder (e que trava depois de 3 erros seguidos).
   Future<void> _openParentsArea(BuildContext context) async {
-    final allowed = await showParentalGate(context);
+    final allowed = await showParentalGate(context, store: store);
     if (!allowed || !context.mounted) return;
     await Navigator.push<void>(
       context,
