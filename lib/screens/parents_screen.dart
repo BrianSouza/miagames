@@ -258,8 +258,12 @@ class _RecordTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final r = record;
+    final hint = game.hintFor(difficulty);
     return ListTile(
-      title: Text(difficulty.label),
+      // O que o nível traz (ex.: "Contar de 1 a 10"), que a criança não lê
+      title: Text(
+        hint.isEmpty ? difficulty.label : '${difficulty.label} · $hint',
+      ),
       subtitle: Text(
         r == null
             ? 'Ainda não jogou'

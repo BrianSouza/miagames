@@ -237,19 +237,8 @@ class _LevelTileState extends State<_LevelTile> with TickerProviderStateMixin {
                         ],
                       ),
                       const SizedBox(height: AppSpacing.xs),
+                      // O que cada nível traz é para os pais: fica na Área dos pais
                       if (!locked) StarRating(stars: stars, size: 26),
-                      if (!locked)
-                        Padding(
-                          padding: const EdgeInsets.only(top: AppSpacing.xs),
-                          child: Text(
-                            game.hintFor(diff),
-                            textAlign: TextAlign.center,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.labelSmall
-                                ?.copyWith(color: AppColors.textSecond),
-                          ),
-                        ),
                     ],
                   ),
                   if (widget.suggested && !locked)

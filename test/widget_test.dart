@@ -83,6 +83,16 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('a trilha não tem texto para os pais (fica na Área dos pais)', (
+    tester,
+  ) async {
+    await tester.pumpWidget(app());
+    await openPicker(tester);
+
+    final memory = findGameById('memory')!;
+    expect(find.text(memory.hintFor(GameDifficulty.level1)), findsNothing);
+  });
+
   testWidgets('tocar no jogo fala o nome e mostra a trilha de 6 níveis', (
     tester,
   ) async {
@@ -676,6 +686,20 @@ void main() {
 
       await openParentsArea(tester);
       expect(find.byKey(const Key('voice-warning')), findsNothing);
+    });
+
+    testWidgets('mostra o que cada nível traz, que a criança não lê', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(800, 3000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(app());
+      await openParentsArea(tester);
+
+      final memory = findGameById('memory')!;
+      final hint = memory.hintFor(GameDifficulty.level1);
+      expect(find.text('Nível 1 · $hint'), findsOneWidget);
     });
 
     testWidgets('liga e desliga voz e sons', (tester) async {
