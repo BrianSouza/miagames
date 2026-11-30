@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:miagames/app.dart';
+import 'package:miagames/core/audio/narrator.dart';
 import 'package:miagames/core/storage/progress_store.dart';
 import 'package:miagames/core/widgets/game_tile.dart';
 import 'package:miagames/core/widgets/mia_avatar.dart';
@@ -634,6 +635,47 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Efeitos sonoros'), findsNothing);
+    });
+
+    testWidgets('sem voz em português, avisa os pais e marca a engrenagem', (
+      tester,
+    ) async {
+      narrator.voice = VoiceSupport.missing;
+      await tester.pumpWidget(app());
+      await tester.pumpAndSettle();
+
+      final badge = tester.widget<Badge>(
+        find.byKey(const Key('parents-badge')),
+      );
+      expect(badge.isLabelVisible, isTrue);
+
+      await openParentsArea(tester);
+      expect(find.byKey(const Key('voice-warning')), findsOneWidget);
+      expect(find.text('Falta a voz em português'), findsOneWidget);
+      expect(find.textContaining('Português (Brasil)'), findsOneWidget);
+    });
+
+    testWidgets('só com a voz de Portugal, avisa que falta a do Brasil', (
+      tester,
+    ) async {
+      narrator.voice = VoiceSupport.otherPortuguese;
+      await tester.pumpWidget(app());
+      await openParentsArea(tester);
+
+      expect(find.text('Falta a voz do Brasil'), findsOneWidget);
+    });
+
+    testWidgets('com a voz do Brasil, nada de aviso nem marca', (tester) async {
+      await tester.pumpWidget(app());
+      await tester.pumpAndSettle();
+
+      final badge = tester.widget<Badge>(
+        find.byKey(const Key('parents-badge')),
+      );
+      expect(badge.isLabelVisible, isFalse);
+
+      await openParentsArea(tester);
+      expect(find.byKey(const Key('voice-warning')), findsNothing);
     });
 
     testWidgets('liga e desliga voz e sons', (tester) async {

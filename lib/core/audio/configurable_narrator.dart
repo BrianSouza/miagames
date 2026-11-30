@@ -15,4 +15,9 @@ class ConfigurableNarrator implements Narrator {
 
   @override
   Future<void> stop() => _inner.stop();
+
+  /// Confere a voz mesmo com a narração desligada: a Área dos pais avisa
+  /// antes de os pais ligarem.
+  @override
+  Future<VoiceSupport> checkVoice() => _inner.checkVoice();
 }

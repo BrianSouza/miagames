@@ -52,7 +52,9 @@ class HomeScreen extends StatelessWidget {
     if (!allowed || !context.mounted) return;
     await Navigator.push<void>(
       context,
-      MaterialPageRoute(builder: (_) => ParentsScreen(store: store)),
+      MaterialPageRoute(
+        builder: (_) => ParentsScreen(store: store, narrator: narrator),
+      ),
     );
   }
 
@@ -189,6 +191,7 @@ class HomeScreen extends StatelessWidget {
                   SliverToBoxAdapter(
                     child: _Header(
                       narrow: narrow,
+                      voiceSupport: narrator.checkVoice(),
                       outfits: wornOutfits(store),
                       onGreeting: () => narrator.speak(miaGreeting),
                       onWardrobe: () => _openWardrobe(context),
@@ -231,6 +234,7 @@ class HomeScreen extends StatelessWidget {
 class _Header extends StatelessWidget {
   const _Header({
     required this.narrow,
+    required this.voiceSupport,
     required this.outfits,
     required this.onGreeting,
     required this.onWardrobe,
@@ -238,6 +242,9 @@ class _Header extends StatelessWidget {
   });
 
   final bool narrow;
+
+  /// Se falta a voz em português, a engrenagem ganha um ponto para os pais
+  final Future<VoiceSupport> voiceSupport;
   final List<Outfit> outfits;
   final VoidCallback onGreeting;
   final VoidCallback onWardrobe;
@@ -258,7 +265,14 @@ class _Header extends StatelessWidget {
       iconSize: 26,
       constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
       color: AppColors.textSecond,
-      icon: const Icon(Icons.settings_rounded),
+      icon: FutureBuilder<VoiceSupport>(
+        future: voiceSupport,
+        builder: (context, snapshot) => Badge(
+          key: const Key('parents-badge'),
+          isLabelVisible: snapshot.data?.needsAttention ?? false,
+          child: const Icon(Icons.settings_rounded),
+        ),
+      ),
     );
     return Padding(
       padding: const EdgeInsets.fromLTRB(
