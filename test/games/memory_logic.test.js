@@ -372,3 +372,10 @@ describe('cardSize', () => {
     assert.equal(Logic.cardSize(5, 5, 4, 5, 10), 0);
   });
 });
+
+describe('instrução falada', () => {
+  test('diz o que fazer numa frase curta, sem precisar ler', () => {
+    assert.match(Logic.INSTRUCTION, /cartas/);
+    assert.ok(Logic.INSTRUCTION.split(' ').length <= 8, 'curta para quem tem 4 anos');
+  });
+});

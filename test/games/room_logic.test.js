@@ -338,3 +338,9 @@ describe('estrelas que faltam', () => {
     assert.equal(Logic.starsMissing(FURNITURE, 'lamp', 'x'), FURNITURE.find((f) => f.id === 'lamp').stars);
   });
 });
+
+describe('instrução falada', () => {
+  test('diz o que fazer ao abrir o quarto', () => {
+    assert.match(Logic.INSTRUCTION, /Arraste/);
+  });
+});

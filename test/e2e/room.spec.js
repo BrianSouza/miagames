@@ -64,6 +64,14 @@ test.describe('o quarto', () => {
     await expect(game.mia().locator('img.outfit')).toHaveCount(0);
   });
 
+  test('ao abrir, a voz diz o que fazer; o alto-falante repete', async ({ game }) => {
+    await game.open();
+    expect(await game.spoken()).toEqual([Room.INSTRUCTION]);
+
+    await game.page.click('#btn-listen');
+    expect(await game.spoken()).toEqual([Room.INSTRUCTION, Room.INSTRUCTION]);
+  });
+
   test('é um jogo livre: sem estrelas de progresso e sem tela de resultado', async ({ game }) => {
     await game.open();
     await expect(game.page.locator('#progress .dot')).toHaveCount(0);

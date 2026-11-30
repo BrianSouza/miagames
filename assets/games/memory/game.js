@@ -31,7 +31,14 @@
 
   var speak = Bridge.speak;
 
-  var header = window.GameKit.createHeader({ onReset: resetGame });
+  // Até 8 estrelas no cabeçalho (como no quebra-cabeça): com o "ouvir de novo", 14 não cabem num celular
+  var MAX_DOTS = 8;
+  var header = window.GameKit.createHeader({ onReset: resetGame, onListen: listen, maxDots: MAX_DOTS });
+
+  /** Diz o que fazer (ao abrir e no botão "ouvir de novo") */
+  function listen() {
+    speak(Logic.INSTRUCTION);
+  }
   var GameResult = window.GameResult;
   GameResult.init({ onAgain: resetGame, onHome: Bridge.back });
 
@@ -55,6 +62,7 @@
     renderBoard();
     layoutBoard();
     updateStats();
+    listen();
   }
 
   function resetGame() {

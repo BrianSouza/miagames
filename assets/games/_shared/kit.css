@@ -95,7 +95,9 @@ html, body {
   justify-content: center;
   gap: 4px;
 }
+/* min-width: 0 deixa as estrelas encolherem em vez de vazarem sobre os botões numa tela estreita */
 .progress .dot {
+  min-width: 0;
   width: min(28px, 5.2vw);
   height: min(28px, 5.2vw);
   fill: #DFE6E9;

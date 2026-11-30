@@ -1,6 +1,23 @@
 const { test, expect, CHECK_DELAY_MS } = require('./fixtures');
 const Logic = require('../../assets/games/memory/memory-logic.js');
 
+test.describe('instrução falada', () => {
+  test('ao abrir, a voz diz o que fazer; o alto-falante repete', async ({ game }) => {
+    await game.open();
+    expect(await game.spoken()).toEqual([Logic.INSTRUCTION]);
+
+    await game.page.click('#btn-listen');
+    expect(await game.spoken()).toEqual([Logic.INSTRUCTION, Logic.INSTRUCTION]);
+    await expect(game.page.getByRole('button', { name: 'Ouvir de novo' })).toBeVisible();
+  });
+
+  test('reiniciar diz a instrução de novo', async ({ game }) => {
+    await game.open();
+    await game.page.click('#btn-reset');
+    expect(await game.spoken()).toEqual([Logic.INSTRUCTION, Logic.INSTRUCTION]);
+  });
+});
+
 test.describe('partida', () => {
   test('mostra o tabuleiro com todas as cartas escondidas e acessíveis', async ({ game }) => {
     await game.open({ level: 1 });
@@ -77,7 +94,7 @@ test.describe('partida', () => {
 
     await game.cards().first().click();
 
-    expect(await game.spoken()).toEqual([item.name]);
+    expect(await game.spoken()).toEqual([Logic.INSTRUCTION, item.name]);
     await expect(game.cards().first()).toHaveAttribute(
       'aria-label',
       (item.kind === 'letter' ? 'Letra ' : 'Número ') + symbol,
@@ -92,7 +109,7 @@ test.describe('partida', () => {
 
     await game.cards().nth(first).click();
 
-    const [spoken] = await game.spoken();
+    const [, spoken] = await game.spoken();
     const expected = Logic.findSymbol(symbols[first]).name;
     expect(spoken).toBe(expected);
   });
