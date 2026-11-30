@@ -140,6 +140,11 @@ describe('os níveis ficam mais exigentes', () => {
     assert.ok(cfgs[5].coverage > cfgs[0].coverage);
   });
 
+  test('o primeiro nível pede só 70% de cobertura: quem tem 4 anos não cansa', () => {
+    assert.equal(cfgs[0].coverage, 0.7);
+    assert.equal(cfgs[5].coverage, 0.9);
+  });
+
   test('cabem menos saídas para as estrelas a cada nível', () => {
     for (let i = 1; i < 6; i++) {
       assert.ok(cfgs[i].three <= cfgs[i - 1].three, `3 estrelas ${i}`);
