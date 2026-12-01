@@ -9,9 +9,11 @@ import '../modules/game_module.dart';
 import '../modules/furniture.dart';
 import '../modules/game_registry.dart';
 import '../modules/outfit_progress.dart';
+import 'birth_date_screen.dart';
 
-/// Área dos pais: liga/desliga voz e sons, avisa se falta a voz em
-/// português, mostra o progresso e permite apagá-lo. Só é aberta depois do
+/// Área dos pais: data de nascimento da criança (que escolhe a faixa de
+/// idade), liga/desliga voz e sons, avisa se falta a voz em português, mostra o
+/// progresso e permite apagá-lo. Só é aberta depois do
 /// bloqueio parental.
 class ParentsScreen extends StatelessWidget {
   const ParentsScreen({super.key, required this.store, required this.narrator});
@@ -49,9 +51,49 @@ class ParentsScreen extends StatelessWidget {
     ).showSnackBar(const SnackBar(content: Text('Progresso apagado')));
   }
 
+  /// Informar, mudar ou remover a data de nascimento.
+  Future<void> _editBirthDate(BuildContext context) async {
+    final current = store.birthDate;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Data de nascimento'),
+        content: SizedBox(
+          width: 420,
+          child: BirthDateForm(
+            today: store.today,
+            initial: current,
+            saveLabel: 'Salvar',
+            onSave: (date) {
+              store.setBirthDate(date);
+              Navigator.pop(ctx);
+            },
+          ),
+        ),
+        actions: [
+          if (current != null)
+            TextButton(
+              key: const Key('birth-remove'),
+              onPressed: () {
+                store.setBirthDate(null);
+                Navigator.pop(ctx);
+              },
+              style: TextButton.styleFrom(foregroundColor: AppColors.errorText),
+              child: const Text('Remover data'),
+            ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancelar'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final birthDate = store.birthDate;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(title: const Text('Área dos pais')),
@@ -60,6 +102,23 @@ class ParentsScreen extends StatelessWidget {
         builder: (context, _) => ListView(
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
           children: [
+            _SectionTitle('Criança'),
+            ListTile(
+              key: const Key('birth-date-tile'),
+              title: const Text('Data de nascimento'),
+              subtitle: Text(
+                birthDate == null
+                    ? 'Não informada: todos os jogos começam no nível 1'
+                    : '${formatDate(birthDate)} · '
+                          '${ageSummary(birthDate, store.today)}',
+              ),
+              trailing: TextButton(
+                key: const Key('birth-edit'),
+                onPressed: () => _editBirthDate(context),
+                child: Text(birthDate == null ? 'Informar' : 'Mudar'),
+              ),
+            ),
+            const Divider(height: AppSpacing.xl),
             _SectionTitle('Som'),
             FutureBuilder<VoiceSupport>(
               future: narrator.checkVoice(),

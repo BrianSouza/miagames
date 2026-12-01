@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'core/audio/narrator.dart';
 import 'core/storage/progress_store.dart';
 import 'core/theme/app_theme.dart';
+import 'screens/birth_date_screen.dart';
 import 'screens/home_screen.dart';
 
 class MiaGamesApp extends StatelessWidget {
@@ -26,10 +27,17 @@ class MiaGamesApp extends StatelessWidget {
       title: 'MiaGames',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      home: HomeScreen(
-        narrator: narrator,
-        store: store,
-        gameBuilder: gameBuilder,
+      // Na primeira abertura, os pais informam a data de nascimento (ou pulam);
+      // depois, sempre a Home
+      home: ListenableBuilder(
+        listenable: store,
+        builder: (context, _) => store.childAsked
+            ? HomeScreen(
+                narrator: narrator,
+                store: store,
+                gameBuilder: gameBuilder,
+              )
+            : BirthDateScreen(store: store),
       ),
     );
   }

@@ -5,11 +5,19 @@ import 'package:miagames/core/widgets/parental_gate.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// ProgressStore sobre um shared_preferences em memória.
+///
+/// A pergunta da data de nascimento já vem respondida (pulada), para os testes
+/// abrirem direto na Home; quem testa a primeira abertura passa
+/// `{ProgressStore.childAskedKey: false}`. [now] fixa o relógio da idade.
 Future<ProgressStore> memoryStore([
   Map<String, Object> initial = const {},
+  DateTime Function()? now,
 ]) async {
-  SharedPreferences.setMockInitialValues(initial);
-  return ProgressStore.load();
+  SharedPreferences.setMockInitialValues({
+    ProgressStore.childAskedKey: true,
+    ...initial,
+  });
+  return ProgressStore.load(now: now);
 }
 
 /// A resposta da pergunta mostrada: "Quanto é sete vezes oito?" → 56.
