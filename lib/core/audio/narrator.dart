@@ -26,7 +26,7 @@ extension VoiceSupportWarning on VoiceSupport {
 
 /// Narração por voz.
 ///
-/// Crianças de 3 a 6 anos ainda não leem: falar o nome do jogo, da
+/// Crianças de 4 e 5 anos ainda não leem: falar o nome do jogo, da
 /// dificuldade e de cada carta é o que torna o app navegável sem texto.
 abstract class Narrator {
   /// Fala [text], interrompendo qualquer fala anterior.
