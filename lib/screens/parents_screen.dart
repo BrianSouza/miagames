@@ -93,110 +93,113 @@ class ParentsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final birthDate = store.birthDate;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(title: const Text('Área dos pais')),
       body: ListenableBuilder(
         listenable: store,
-        builder: (context, _) => ListView(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-          children: [
-            _SectionTitle('Criança'),
-            ListTile(
-              key: const Key('birth-date-tile'),
-              title: const Text('Data de nascimento'),
-              subtitle: Text(
-                birthDate == null
-                    ? 'Não informada: todos os jogos começam no nível 1'
-                    : '${formatDate(birthDate)} · '
-                          '${ageSummary(birthDate, store.today)}',
-              ),
-              trailing: TextButton(
-                key: const Key('birth-edit'),
-                onPressed: () => _editBirthDate(context),
-                child: Text(birthDate == null ? 'Informar' : 'Mudar'),
-              ),
-            ),
-            const Divider(height: AppSpacing.xl),
-            _SectionTitle('Som'),
-            FutureBuilder<VoiceSupport>(
-              future: narrator.checkVoice(),
-              builder: (context, snapshot) {
-                final support = snapshot.data;
-                if (support == null || !support.needsAttention) {
-                  return const SizedBox.shrink();
-                }
-                return _VoiceWarning(support: support);
-              },
-            ),
-            SwitchListTile(
-              title: const Text('Voz'),
-              subtitle: const Text(
-                'Fala o nome dos jogos, das cartas e comemora os acertos',
-              ),
-              value: store.voiceEnabled,
-              onChanged: store.setVoiceEnabled,
-            ),
-            SwitchListTile(
-              title: const Text('Efeitos sonoros'),
-              subtitle: const Text('Sons ao virar cartas, acertar e vencer'),
-              value: store.soundEnabled,
-              onChanged: store.setSoundEnabled,
-            ),
-            const Divider(height: AppSpacing.xl),
-            _SectionTitle('Progresso'),
-            for (final game in gameRegistry.where((g) => !g.freePlay)) ...[
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.md,
-                  AppSpacing.sm,
-                  AppSpacing.md,
-                  0,
-                ),
-                child: Text(
-                  game.displayName,
-                  style: text.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-              ),
-              for (final diff in game.difficulties)
-                _RecordTile(
-                  game: game,
-                  difficulty: diff,
-                  record: store.record(game.id, diff),
-                ),
-            ],
-            // O quarto da Mia não tem níveis nem recorde: aqui só aparece quanto já abriu
-            for (final game in gameRegistry.where((g) => g.freePlay))
+        builder: (context, _) {
+          // Lida a cada mudança do store: muda na hora ao salvar ou remover a data
+          final birthDate = store.birthDate;
+          return ListView(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+            children: [
+              _SectionTitle('Criança'),
               ListTile(
-                title: Text(
-                  game.displayName,
-                  style: text.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                key: const Key('birth-date-tile'),
+                title: const Text('Data de nascimento'),
+                subtitle: Text(
+                  birthDate == null
+                      ? 'Não informada: todos os jogos começam no nível 1'
+                      : '${formatDate(birthDate)} · '
+                            '${ageSummary(birthDate, store.today)}',
+                ),
+                trailing: TextButton(
+                  key: const Key('birth-edit'),
+                  onPressed: () => _editBirthDate(context),
+                  child: Text(birthDate == null ? 'Informar' : 'Mudar'),
+                ),
+              ),
+              const Divider(height: AppSpacing.xl),
+              _SectionTitle('Som'),
+              FutureBuilder<VoiceSupport>(
+                future: narrator.checkVoice(),
+                builder: (context, snapshot) {
+                  final support = snapshot.data;
+                  if (support == null || !support.needsAttention) {
+                    return const SizedBox.shrink();
+                  }
+                  return _VoiceWarning(support: support);
+                },
+              ),
+              SwitchListTile(
+                title: const Text('Voz'),
+                subtitle: const Text(
+                  'Fala o nome dos jogos, das cartas e comemora os acertos',
+                ),
+                value: store.voiceEnabled,
+                onChanged: store.setVoiceEnabled,
+              ),
+              SwitchListTile(
+                title: const Text('Efeitos sonoros'),
+                subtitle: const Text('Sons ao virar cartas, acertar e vencer'),
+                value: store.soundEnabled,
+                onChanged: store.setSoundEnabled,
+              ),
+              const Divider(height: AppSpacing.xl),
+              _SectionTitle('Progresso'),
+              for (final game in gameRegistry.where((g) => !g.freePlay)) ...[
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.md,
+                    AppSpacing.sm,
+                    AppSpacing.md,
+                    0,
+                  ),
+                  child: Text(
+                    game.displayName,
+                    style: text.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
                   ),
                 ),
-                subtitle: Text(
-                  '${unlockedFurniture(totalStars(store)).length} de ${furniture.length} móveis abertos',
+                for (final diff in game.difficulties)
+                  _RecordTile(
+                    game: game,
+                    difficulty: diff,
+                    record: store.record(game.id, diff),
+                  ),
+              ],
+              // O quarto da Mia não tem níveis nem recorde: aqui só aparece quanto já abriu
+              for (final game in gameRegistry.where((g) => g.freePlay))
+                ListTile(
+                  title: Text(
+                    game.displayName,
+                    style: text.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  subtitle: Text(
+                    '${unlockedFurniture(totalStars(store)).length} de ${furniture.length} móveis abertos',
+                  ),
+                ),
+              Padding(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: OutlinedButton.icon(
+                  onPressed: () => _confirmClear(context),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.errorText,
+                    minimumSize: const Size.fromHeight(AppSpacing.touchTarget),
+                  ),
+                  icon: const Icon(Icons.delete_outline_rounded),
+                  label: const Text('Apagar progresso'),
                 ),
               ),
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: OutlinedButton.icon(
-                onPressed: () => _confirmClear(context),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.errorText,
-                  minimumSize: const Size.fromHeight(AppSpacing.touchTarget),
-                ),
-                icon: const Icon(Icons.delete_outline_rounded),
-                label: const Text('Apagar progresso'),
-              ),
-            ),
-          ],
-        ),
+            ],
+          );
+        },
       ),
     );
   }

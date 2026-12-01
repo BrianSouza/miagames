@@ -169,6 +169,8 @@ void main() {
     testWidgets('6 e 7 anos: a trilha da Memória já vem aberta até o 3', (
       tester,
     ) async {
+      // a Memória desce para a segunda fileira: tela alta para ela ser construída
+      tall(tester);
       store = await memoryStore({
         ProgressStore.birthDateKey: '2019-01-20',
       }, clock);
