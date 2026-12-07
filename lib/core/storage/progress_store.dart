@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../modules/age_group.dart';
 import '../../modules/game_module.dart';
 import '../widgets/parental_lock.dart';
 
@@ -57,12 +58,21 @@ class GameRecord {
 /// É um [ChangeNotifier]: a Home e a Área dos pais se atualizam sozinhas
 /// quando um recorde é salvo ou uma preferência muda.
 class ProgressStore extends ChangeNotifier {
-  ProgressStore(this._prefs);
+  /// [now] é o relógio usado para calcular a idade (os testes trocam).
+  ProgressStore(this._prefs, {DateTime Function()? now})
+    : _now = now ?? DateTime.now;
 
-  static Future<ProgressStore> load() async =>
-      ProgressStore(await SharedPreferences.getInstance());
+  static Future<ProgressStore> load({DateTime Function()? now}) async =>
+      ProgressStore(await SharedPreferences.getInstance(), now: now);
 
   final SharedPreferences _prefs;
+  final DateTime Function() _now;
+
+  /// Data de nascimento da criança, como "2020-03-12". Só fica no aparelho.
+  static const birthDateKey = 'child.birthDate';
+
+  /// Se a pergunta da primeira abertura já foi respondida (ou pulada).
+  static const childAskedKey = 'child.asked';
 
   static const _soundKey = 'settings.sound';
   static const _voiceKey = 'settings.voice';
@@ -91,6 +101,65 @@ class ProgressStore extends ChangeNotifier {
 
   Future<void> setVoiceEnabled(bool value) async {
     await _prefs.setBool(_voiceKey, value);
+    notifyListeners();
+  }
+
+  // ── Criança ─────────────────────────────────────────────────────────────────
+
+  /// Se a pergunta da data de nascimento já apareceu (respondida ou pulada).
+  /// Enquanto não, o app abre nela em vez da Home.
+  bool get childAsked => _prefs.getBool(childAskedKey) ?? false;
+
+  /// Data de nascimento da criança, ou `null` se os pais não informaram. Fica
+  /// fora do prefixo `progress.`: apagar o progresso não apaga a data.
+  DateTime? get birthDate {
+    final raw = _prefs.getString(birthDateKey);
+    if (raw == null) return null;
+    final parsed = DateTime.tryParse(raw);
+    if (parsed == null) return null; // dado corrompido não derruba o app
+    return DateTime(parsed.year, parsed.month, parsed.day);
+  }
+
+  /// O dia de hoje, sem horário (pelo relógio do store).
+  DateTime get today {
+    final now = _now();
+    return DateTime(now.year, now.month, now.day);
+  }
+
+  /// Idade de hoje, calculada pela data de nascimento (sobe sozinha no
+  /// aniversário). `null` sem data.
+  int? get childAge {
+    final birth = birthDate;
+    return birth == null ? null : ageOn(birth, today);
+  }
+
+  /// A faixa de idade de hoje, ou `null` sem data (o app fica como era antes:
+  /// todos os jogos na ordem de sempre, começando no nível 1).
+  AgeGroup? get ageGroup {
+    final age = childAge;
+    return age == null ? null : ageGroupFor(age);
+  }
+
+  /// Guarda a data de nascimento (só o dia, sem horário). `null` apaga a data.
+  /// Nos dois casos a pergunta da primeira abertura não volta.
+  Future<void> setBirthDate(DateTime? date) async {
+    if (date == null) {
+      await _prefs.remove(birthDateKey);
+    } else {
+      final day =
+          '${date.year.toString().padLeft(4, '0')}-'
+          '${date.month.toString().padLeft(2, '0')}-'
+          '${date.day.toString().padLeft(2, '0')}';
+      await _prefs.setString(birthDateKey, day);
+    }
+    await _prefs.setBool(childAskedKey, true);
+    notifyListeners();
+  }
+
+  /// Pula a pergunta da primeira abertura sem informar a data (dá para
+  /// informar depois na Área dos pais).
+  Future<void> skipBirthDate() async {
+    await _prefs.setBool(childAskedKey, true);
     notifyListeners();
   }
 

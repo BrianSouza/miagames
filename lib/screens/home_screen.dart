@@ -21,7 +21,8 @@ import 'parents_screen.dart';
 /// O que a Mia diz quando a criança toca nela
 const miaGreeting = 'Oi! Vamos brincar?';
 
-/// Tela inicial: a Mia acena e os jogos do [gameRegistry] são cartões grandes.
+/// Tela inicial: a Mia acena e os jogos do [gameRegistry] são cartões grandes,
+/// na ordem da faixa de idade da criança (veja [gamesForHome]).
 /// Nomes de jogos e dificuldades são falados ao toque, para quem ainda não
 /// sabe ler.
 /// Como abrir a tela de um jogo. Os testes trocam por uma tela falsa (a WebView
@@ -72,7 +73,7 @@ class HomeScreen extends StatelessWidget {
     GameModule game,
     GameDifficulty difficulty,
   ) async {
-    final before = unlockedCount(store, game);
+    final before = unlockedLevels(store, game).toSet();
     final outfitsBefore = unlockedOutfits(totalStars(store)).length;
     final furnitureBefore = unlockedFurniture(totalStars(store)).length;
     await Navigator.push<void>(
@@ -91,8 +92,14 @@ class HomeScreen extends StatelessWidget {
     if (!context.mounted) return;
 
     // Um nível novo abriu? A Mia comemora e a criança pode seguir direto para ele.
-    if (unlockedCount(store, game) > before) {
-      final opened = game.difficulties[unlockedCount(store, game) - 1];
+    // (Compara os conjuntos, e não a contagem: se a idade mudou, os níveis abertos
+    // podem ter um buraco, e o novo nem sempre é o de número igual à contagem.)
+    final newLevels = unlockedLevels(
+      store,
+      game,
+    ).where((d) => !before.contains(d));
+    if (newLevels.isNotEmpty) {
+      final opened = newLevels.last;
       narrator.speak(levelUnlockedSpeech(opened));
       final playNow = await showLevelUnlockedDialog(
         context,
@@ -186,6 +193,8 @@ class HomeScreen extends StatelessWidget {
               // Celular e tablet em pé: 2 colunas; telas largas (paisagem): 4
               final columns = box.maxWidth >= 840 ? 4 : 2;
               final narrow = box.maxWidth < 400;
+              // Com a idade informada, os jogos da faixa vêm primeiro
+              final games = gamesForHome(store.ageGroup);
               return CustomScrollView(
                 slivers: [
                   SliverToBoxAdapter(
@@ -214,10 +223,10 @@ class HomeScreen extends StatelessWidget {
                       ),
                       delegate: SliverChildBuilderDelegate(
                         (ctx, i) => GameTile(
-                          game: gameRegistry[i],
-                          onTap: () => _onGameTap(context, gameRegistry[i]),
+                          game: games[i],
+                          onTap: () => _onGameTap(context, games[i]),
                         ),
-                        childCount: gameRegistry.length,
+                        childCount: games.length,
                       ),
                     ),
                   ),

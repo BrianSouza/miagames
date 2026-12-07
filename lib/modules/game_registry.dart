@@ -1,5 +1,14 @@
 import 'package:flutter/material.dart';
+import 'age_group.dart';
 import 'game_module.dart';
+
+// Nível inicial e lugar na Home por faixa de idade: tabela da seção 2 de
+// docs/PROPOSTA-FAIXA-ETARIA.md.
+const _startAtLevel3For6To7 = {AgeGroup.reader: GameDifficulty.level3};
+const _readingGamePlacement = {
+  AgeGroup.early: HomePlacement.last,
+  AgeGroup.reader: HomePlacement.first,
+};
 
 final List<GameModule> gameRegistry = [
   const GameModule(
@@ -7,7 +16,8 @@ final List<GameModule> gameRegistry = [
     displayName: 'Jogo da Memória',
     iconAsset: 'assets/images/memory_game.svg',
     accentColor: Color(0xFF4ECDC4),
-    ageRange: [3, 6],
+    ageRange: [4, 7],
+    startLevels: _startAtLevel3For6To7,
     skills: ['Letras', 'Números', 'Memória'],
     assetPath: 'assets/games/memory/index.html',
     // Mantenha em sincronia com LEVELS em memory-logic.js (pares e maxNumber)
@@ -25,7 +35,8 @@ final List<GameModule> gameRegistry = [
     displayName: 'Qual é a letra?',
     iconAsset: 'assets/images/which_letter.svg',
     accentColor: Color(0xFFFF6B6B),
-    ageRange: [4, 6],
+    ageRange: [4, 7],
+    startLevels: _startAtLevel3For6To7,
     skills: ['Letras', 'Números', 'Escuta'],
     assetPath: 'assets/games/which-letter/index.html',
     scoreLabel: 'erros',
@@ -45,7 +56,8 @@ final List<GameModule> gameRegistry = [
     displayName: 'Quantos tem?',
     iconAsset: 'assets/images/how_many.svg',
     accentColor: Color(0xFFFF9F43),
-    ageRange: [3, 6],
+    ageRange: [4, 7],
+    startLevels: _startAtLevel3For6To7,
     skills: ['Contar', 'Números'],
     assetPath: 'assets/games/how-many/index.html',
     scoreLabel: 'erros',
@@ -65,7 +77,8 @@ final List<GameModule> gameRegistry = [
     displayName: 'Qual sílaba falta?',
     iconAsset: 'assets/images/missing_syllable.svg',
     accentColor: Color(0xFFA78BFA),
-    ageRange: [5, 6],
+    ageRange: [5, 7],
+    homePlacement: _readingGamePlacement,
     skills: ['Sílabas', 'Leitura'],
     assetPath: 'assets/games/missing-syllable/index.html',
     scoreLabel: 'erros',
@@ -85,7 +98,8 @@ final List<GameModule> gameRegistry = [
     displayName: 'Colorir',
     iconAsset: 'assets/images/paint.svg',
     accentColor: Color(0xFFFF6B9A),
-    ageRange: [3, 6],
+    ageRange: [4, 7],
+    startLevels: _startAtLevel3For6To7,
     skills: ['Letras', 'Contorno', 'Escrita'],
     assetPath: 'assets/games/paint/index.html',
     // Aqui a pontuação são as vezes que o dedo saiu do contorno (quanto menos, melhor)
@@ -106,7 +120,8 @@ final List<GameModule> gameRegistry = [
     displayName: 'Montar a palavra',
     iconAsset: 'assets/images/build_word.svg',
     accentColor: Color(0xFF54A0FF),
-    ageRange: [5, 6],
+    ageRange: [5, 7],
+    homePlacement: _readingGamePlacement,
     skills: ['Sílabas', 'Leitura', 'Arrastar'],
     assetPath: 'assets/games/build-word/index.html',
     scoreLabel: 'erros',
@@ -126,7 +141,8 @@ final List<GameModule> gameRegistry = [
     displayName: 'Na caixa certa',
     iconAsset: 'assets/images/sort_box.svg',
     accentColor: Color(0xFF7BD389),
-    ageRange: [4, 6],
+    ageRange: [4, 7],
+    startLevels: {AgeGroup.reader: GameDifficulty.level2},
     skills: ['Letras', 'Números', 'Separar'],
     assetPath: 'assets/games/sort-box/index.html',
     scoreLabel: 'erros',
@@ -146,7 +162,8 @@ final List<GameModule> gameRegistry = [
     displayName: 'Quebra-cabeça',
     iconAsset: 'assets/images/puzzle.svg',
     accentColor: Color(0xFFFFB347),
-    ageRange: [3, 6],
+    ageRange: [4, 7],
+    startLevels: _startAtLevel3For6To7,
     skills: ['Figuras', 'Palavras', 'Arrastar'],
     assetPath: 'assets/games/puzzle/index.html',
     scoreLabel: 'erros',
@@ -166,7 +183,7 @@ final List<GameModule> gameRegistry = [
     displayName: 'Quarto da Mia',
     iconAsset: 'assets/images/mia_room.svg',
     accentColor: Color(0xFFB794F4),
-    ageRange: [3, 6],
+    ageRange: [4, 7],
     skills: ['Criatividade', 'Arrastar'],
     assetPath: 'assets/games/mia-room/index.html',
     // Brincar livre: sem níveis, sem recorde. As estrelas dos outros jogos abrem os móveis.
@@ -182,6 +199,16 @@ final List<GameModule> gameRegistry = [
 GameModule? findGameById(String id) =>
     gameRegistry.where((g) => g.id == id).firstOrNull;
 
-List<GameModule> getGamesForAge(int age) => gameRegistry
-    .where((g) => g.ageRange[0] <= age && age <= g.ageRange[1])
-    .toList();
+/// Os jogos na ordem da Home para a faixa de idade: primeiro os que sobem para
+/// o começo, depois os outros na ordem do registry, e no fim os que ainda são
+/// difíceis para a faixa. Sem faixa, a ordem do registry. Nenhum jogo some.
+List<GameModule> gamesForHome(AgeGroup? group) {
+  if (group == null) return List.of(gameRegistry);
+  List<GameModule> placed(HomePlacement? placement) =>
+      gameRegistry.where((g) => g.homePlacement[group] == placement).toList();
+  return [
+    ...placed(HomePlacement.first),
+    ...placed(null),
+    ...placed(HomePlacement.last),
+  ];
+}

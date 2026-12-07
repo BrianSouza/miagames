@@ -1,6 +1,21 @@
 # Proposta: faixa de idade e limite de tempo
 
-Esta é só uma proposta. Nada aqui foi feito no código. Brian decide.
+## Decidido (1º/12/2026)
+
+Brian respondeu as três perguntas do fim:
+
+1. **Duas faixas:** 4 e 5 anos, e 6 e 7 anos.
+2. **Data de nascimento na primeira abertura**, e o app calcula a idade (em vez
+   de só escolher a idade, como a seção 1 propunha). A idade sobe sozinha no
+   aniversário. Dá para pular, e para mudar ou remover na Área dos pais. A data
+   fica só no aparelho.
+3. **Sem limite de tempo de tela:** os pais cuidam disso por conta própria. A
+   seção 4 fica de fora.
+
+A seção 2 (jogos e níveis por faixa) foi feita como está na tabela. A seção 3
+(conteúdo novo para 6 e 7 anos) continua para depois.
+
+O texto abaixo é a proposta original.
 
 ## O problema
 

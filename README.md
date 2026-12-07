@@ -1,6 +1,6 @@
 # 🎮 MiaGames
 
-App mobile de jogos educativos para crianças de 3 a 6 anos, construído com **Flutter**.
+App mobile de jogos educativos para crianças de 4 a 7 anos, construído com **Flutter**.
 
 > Histórico de correções e próximos passos: [`docs/PLANO-DE-CORRECOES.md`](docs/PLANO-DE-CORRECOES.md).
 
@@ -38,6 +38,7 @@ miagames/
 │       ├── level_sheet.dart       ← Trilha dos 6 níveis: estrelas, cadeados e a sugestão da Mia
 │       ├── wardrobe_screen.dart   ← Guarda-roupa da Mia
 │       ├── game_screen.dart       ← WebView + ponte com o jogo
+│       ├── birth_date_screen.dart ← data de nascimento (primeira abertura e Área dos pais)
 │       └── parents_screen.dart    ← Área dos pais
 ├── assets/images/                 ← Ícones dos jogos e a gatinha Mia em 4 poses (SVG)
 ├── assets/icon/  assets/splash/   ← PNGs do ícone do app e do splash (gerados, veja abaixo)
@@ -336,7 +337,7 @@ Para cobrir um jogo novo, abra-o com `fixtures.js` ou crie uma fixture parecida.
 
 ---
 
-## ♿ Pensado para crianças de 3 a 6 anos
+## ♿ Pensado para crianças de 4 a 7 anos
 
 - **A gatinha Mia** acena na Home (tocar nela fala "Oi! Vamos brincar?"), pensa enquanto o jogo carrega e comemora no fim; as estrelas ganhas viram roupas para ela (**Vestir a Mia**)
 - **Quase sem texto**: cada jogo é um cartão grande com figura e alto-falante; o nome é falado ao toque
@@ -349,7 +350,8 @@ Para cobrir um jogo novo, abra-o com `fixtures.js` ou crie uma fixture parecida.
 - Áreas de toque de no mínimo 56px (botões do jogo com 60px, os da tela de parabéns com 88px)
 - Texto e botões com contraste ≥ 4.5:1 (WCAG AA)
 - Sair do jogo exige **segurar** o botão voltar do jogo ou tocar **duas vezes** no voltar do sistema
-- **Área dos pais** atrás de um bloqueio (conta de somar): liga e desliga voz e sons, mostra o progresso e permite apagá-lo
+- **Faixa de idade**: na primeira abertura, os pais informam a data de nascimento da criança (ou pulam). O app calcula a idade, que sobe sozinha no aniversário, e escolhe a faixa: **4 e 5 anos** ou **6 e 7 anos**. Para 6 e 7, os jogos de leitura (Qual sílaba falta? e Montar a palavra) vêm primeiro na Home, e Memória, Qual é a letra?, Quantos tem?, Colorir e Quebra-cabeça já abrem até o nível 3 (Na caixa certa, até o 2). Para 4 e 5, os de leitura vão para o fim. Nada some e nada fica proibido. A data fica só no aparelho, e dá para mudar ou remover na Área dos pais. Sem data, tudo funciona como antes
+- **Área dos pais** atrás de um bloqueio (conta de multiplicar por extenso): data de nascimento, liga e desliga voz e sons, mostra o progresso e permite apagá-lo
 - Cards e cartas anunciados corretamente por leitores de tela
 
 ## 📈 Próximos passos
