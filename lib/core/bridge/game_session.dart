@@ -17,6 +17,7 @@ class GameSession {
     required this.narrator,
     required this.store,
     required this.onNavigateBack,
+    this.onFatal,
   });
 
   final GameModule game;
@@ -24,6 +25,9 @@ class GameSession {
   final Narrator narrator;
   final ProgressStore store;
   final void Function() onNavigateBack;
+
+  /// O jogo quebrou (mensagem `FATAL`). A tela decide o que mostrar.
+  final void Function(String message)? onFatal;
 
   /// Enviado ao jogo em `window.handleFlutterMessage(...)` ao carregar.
   Map<String, Object?> initMessage() {
@@ -81,6 +85,8 @@ class GameSession {
     switch (GameMessage.parse(raw)) {
       case NavigateBack():
         onNavigateBack();
+      case GameFatal(:final message):
+        onFatal?.call(message);
       case Speak(:final text):
         await narrator.speak(text);
       case GameComplete(:final stars, :final moves, :final timeSeconds):

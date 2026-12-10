@@ -51,3 +51,11 @@ app.*.map.json
 node_modules/
 test-results/
 playwright-report/
+
+# Assinatura Android. Nunca versionar keystore nem senha.
+# android/.gitignore já cobre a pasta android/; aqui vale para o resto do repo.
+**/key.properties
+**/*.jks
+**/*.keystore
+**/*.p12
+**/*.pkcs12

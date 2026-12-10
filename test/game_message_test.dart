@@ -10,6 +10,21 @@ void main() {
       );
     });
 
+    test('FATAL traz o detalhe, e sem texto ainda é fatal', () {
+      expect(
+        GameMessage.parse('{"type":"FATAL","message":"script"}'),
+        isA<GameFatal>().having((m) => m.message, 'message', 'script'),
+      );
+      expect(
+        GameMessage.parse('{"type":"FATAL"}'),
+        isA<GameFatal>().having((m) => m.message, 'message', ''),
+      );
+      expect(
+        GameMessage.parse('{"type":"FATAL","message":12}'),
+        isA<GameFatal>().having((m) => m.message, 'message', ''),
+      );
+    });
+
     test('SPEAK traz o texto', () {
       final message = GameMessage.parse('{"type":"SPEAK","text":"Gato"}');
       expect(message, isA<Speak>().having((m) => m.text, 'text', 'Gato'));

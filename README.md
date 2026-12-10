@@ -102,12 +102,19 @@ não deve mudar. Os PNGs de `assets/icon` e `assets/splash` são só entrada das
 | jogo → Flutter | `NAVIGATE_BACK` | Volta para a Home |
 | jogo → Flutter | `GAME_COMPLETE {stars, moves, timeSeconds}` | Fim da partida: o Flutter salva o recorde |
 | jogo → Flutter | `SAVE_STATE {state}` | Só dos jogos livres (o quarto da Mia): guarda o que a criança fez. O Flutter confere cada campo antes de salvar |
+| jogo → Flutter | `FATAL {message}` | O jogo quebrou ao abrir (script que não carregou, erro de JavaScript). O Flutter mostra a tela de erro com a Mia. O `message` fica só no log |
 
 Um jogo livre (`GameModule.freePlay`, como o quarto da Mia) recebe a mais, no `INIT`, `furniture` (cada móvel com `id`, `name`, `stars` e `open`),
 `totalStars` e `state` (o quarto salvo, já sem os móveis que fecharam).
 
 O jogo envia com `MiaGamesFlutter.postMessage(JSON)`. O Flutter ignora
 mensagens malformadas, e a WebView só navega para os arquivos locais do jogo.
+
+Se o jogo não abre — o documento principal falhou, passou de 20 segundos carregando,
+o arquivo do jogo não está nos assets, um script não carregou ou o JavaScript quebrou —
+a WebView não fica em branco. A Mia aparece e fala "O jogo não abriu. Toque na casinha
+para voltar.", com dois botões grandes: a casinha volta para a Home e o outro tenta de
+novo. Um desenho, uma fonte ou um CSS que não carrega não interrompe a partida.
 
 ### Adicionar um novo jogo
 
@@ -308,8 +315,12 @@ Os mesmos comandos, além de um build Android, rodam no CI a cada PR.
 `https://github.com/BrianSouza/miagames/releases/latest/download/miagames.apk`
 
 A cada merge no `main`, o workflow `release.yml` gera o APK e atualiza a release `latest`.
-O APK é assinado com a chave de debug, que muda a cada build: para instalar uma versão
-nova, **desinstale a anterior primeiro** (o progresso salvo no app é apagado).
+O APK é assinado com a chave de release do projeto (veja [Assinatura do APK](#assinatura-do-apk)).
+Uma versão nova instala por cima da anterior e o progresso salvo no aparelho permanece.
+
+Quem já tinha uma versão antiga, assinada com a chave de debug, precisa **desinstalar uma
+última vez** antes de instalar esta: o Android não atualiza um app quando a chave muda,
+e essa desinstalação apaga o progresso. As atualizações seguintes não pedem isso.
 
 **Código de um PR ainda não mergeado:** todo PR gera um APK de teste no CI:
 
@@ -319,7 +330,71 @@ nova, **desinstale a anterior primeiro** (o progresso salvo no app é apagado).
 4. Abra o APK e permita a instalação de fontes desconhecidas quando o Android pedir
 
 É um APK de **depuração**, assinado com a chave de debug: serve para testar, não para publicar.
-Fica disponível por 14 dias. Baixar artefatos exige estar logado no GitHub.
+A chave de debug do CI não é a mesma do APK de release, então ele não atualiza por cima
+da versão baixada em `releases/latest` (e o contrário também). Fica disponível por 14 dias.
+Baixar artefatos exige estar logado no GitHub.
+
+### Assinatura do APK
+
+O APK que vai para a release `latest` (e, no futuro, para a Play Store) é assinado com um
+keystore estável, o mesmo em todo build. Sem isso, cada execução do CI geraria uma chave
+nova: o Android recusaria a atualização e a criança perderia o progresso ao desinstalar.
+
+O keystore e as senhas **não entram no git**. O `.gitignore` cobre `key.properties`, `*.jks`,
+`*.keystore` e `*.p12`. Guarde uma cópia do arquivo fora do computador e fora do GitHub:
+perdê-lo impede atualizar o app já instalado.
+
+**1. Gerar a chave** (uma vez, no computador do dono; `keytool` vem com o JDK):
+
+```bash
+keytool -genkey -v -keystore upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+```
+
+O comando pergunta nome, organização e duas senhas (a do arquivo e a da chave; podem ser
+a mesma). O alias de exemplo é `upload`. Validade de 10000 dias. Deixe o arquivo fora da
+pasta do projeto.
+
+**2. Build local.** Crie `android/key.properties` (também fora do git):
+
+```properties
+storePassword=senha-do-arquivo
+keyPassword=senha-da-chave
+keyAlias=upload
+storeFile=/caminho/absoluto/upload-keystore.jks
+```
+
+`storeFile` pode ser absoluto ou relativo a `android/app/`. Senhas numa linha só, sem aspas.
+Com esse arquivo, `flutter build apk --release` assina com a chave de release.
+
+Quem contribui sem o keystore continua podendo rodar `flutter build apk --release`: o Gradle
+avisa e assina com a chave de debug. Esse APK não serve para publicar nem para atualizar
+um app já instalado com a chave de release.
+
+**3. Segredos do GitHub** (Settings → Secrets and variables → Actions), para o workflow
+`release.yml`:
+
+| Segredo | Conteúdo |
+|---------|----------|
+| `ANDROID_KEYSTORE_BASE64` | o arquivo `upload-keystore.jks` em base64, numa linha só |
+| `ANDROID_KEYSTORE_PASSWORD` | senha do arquivo (`storePassword`) |
+| `ANDROID_KEY_PASSWORD` | senha da chave (`keyPassword`) |
+| `ANDROID_KEY_ALIAS` | alias, no exemplo `upload` |
+
+Para gerar o base64:
+
+```bash
+# Linux
+base64 -w 0 upload-keystore.jks
+
+# macOS
+base64 -i upload-keystore.jks | tr -d '\n'
+```
+
+Cole a saída inteira no segredo `ANDROID_KEYSTORE_BASE64`. Se algum segredo faltar, o
+workflow **falha** e não publica um APK assinado com a chave de debug.
+
+A primeira instalação assinada com essa chave, por cima de um APK antigo de debug, ainda
+pede aquela desinstalação única descrita acima.
 
 ### Testes de navegador (Playwright)
 
