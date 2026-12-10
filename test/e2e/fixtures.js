@@ -1,7 +1,7 @@
 // Base dos testes: abre o Jogo da Memória como a WebView do Flutter abriria.
 //
 // - A ponte `MiaGamesFlutter` é simulada: tudo que o jogo envia ao Flutter
-//   (SPEAK, GAME_COMPLETE, NAVIGATE_BACK) fica em `game.messages()`.
+//   (SPEAK, GAME_COMPLETE, NAVIGATE_BACK, FATAL) fica em `game.messages()`.
 // - O relógio é falso e pausado (page.clock): o tempo só avança quando o teste
 //   manda (game.tick), então os testes são rápidos e deterministas.
 // - A Web Audio é espiada: `game.notes()` conta as notas tocadas.

@@ -7,10 +7,11 @@ name: Release APK
 # Em pull requests que mexem neste arquivo, o workflow só COMPILA (sem publicar),
 # para validar o build de release antes do merge.
 #
-# O APK é assinado com a chave de debug (o padrão do projeto Flutter): serve para
-# testar em aparelhos, não para a Play Store. Como a chave de debug é gerada de
-# novo a cada execução, o Android não deixa instalar uma versão por cima de outra:
-# desinstale a anterior primeiro (o progresso salvo no app é apagado).
+# O APK de release é assinado com o keystore estável dos segredos do repositório
+# (ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_PASSWORD,
+# ANDROID_KEY_ALIAS). Sem eles o job falha: não publica um APK com a chave de
+# debug, que muda a cada execução e obriga a desinstalar para atualizar.
+# Como gerar a chave e cadastrar os segredos: README, "Assinatura do APK".
 
 on:
   push:
@@ -28,6 +29,8 @@ concurrency:
 
 env:
   FLUTTER_VERSION: '3.47.7'
+  # Sem key.properties o Gradle cairia na chave de debug. Aqui isso é erro.
+  REQUIRE_RELEASE_SIGNING: 'true'
 
 jobs:
   apk:
@@ -45,14 +48,75 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      - name: Conferir os segredos de assinatura
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          missing=0
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_PASSWORD ANDROID_KEY_ALIAS; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Segredo ausente: ${name}. Sem ele o APK sairia assinado com a chave de debug."
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            exit 1
+          fi
+      - name: Preparar o keystore de release
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          umask 077
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > android/app/upload-keystore.jks
+          if [ ! -s android/app/upload-keystore.jks ]; then
+            echo "::error::O keystore decodificado está vazio. Confira ANDROID_KEYSTORE_BASE64."
+            exit 1
+          fi
+          {
+            printf 'storePassword=%s\n' "$ANDROID_KEYSTORE_PASSWORD"
+            printf 'keyPassword=%s\n' "$ANDROID_KEY_PASSWORD"
+            printf 'keyAlias=%s\n' "$ANDROID_KEY_ALIAS"
+            printf 'storeFile=%s\n' 'upload-keystore.jks'
+          } > android/key.properties
       # --no-shrink: sem R8, para não correr o risco de ele remover código usado
       # pelos plugins (voz e WebView); o app é pequeno, o ganho seria mínimo
-      - run: flutter build apk --release --no-shrink
+      - name: Compilar o APK de release
+        run: flutter build apk --release --no-shrink
       - name: Nomear o APK
         run: |
           cp build/app/outputs/flutter-apk/app-release.apk miagames.apk
           ls -l miagames.apk
           sha256sum miagames.apk
+      - name: Conferir que o APK não usa a chave de debug
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          if [ -z "$sdk" ]; then
+            echo "::error::ANDROID_SDK_ROOT não está definido; não dá para conferir a assinatura."
+            exit 1
+          fi
+          apksigner="$(find "$sdk/build-tools" -name apksigner -type f | sort -V | tail -1)"
+          if [ -z "$apksigner" ]; then
+            echo "::error::apksigner não encontrado em $sdk/build-tools."
+            exit 1
+          fi
+          "$apksigner" verify --print-certs miagames.apk | tee /tmp/apk-certs.txt
+          if ! grep -q "certificate DN:" /tmp/apk-certs.txt; then
+            echo "::error::Não foi possível ler o certificado do APK."
+            exit 1
+          fi
+          if grep -q "CN=Android Debug" /tmp/apk-certs.txt; then
+            echo "::error::O APK de release foi assinado com a chave de debug."
+            exit 1
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: miagames-release-apk
@@ -66,15 +130,19 @@ jobs:
         run: |
           short="${GITHUB_SHA::7}"
           cat > notes.md <<NOTES
-          APK de **teste** do MiaGames, gerado do commit \`${short}\` no \`main\`.
+          APK do MiaGames, gerado do commit \`${short}\` no \`main\`.
 
           **Como instalar no Android**
           1. Baixe o \`miagames.apk\` abaixo
           2. Abra o arquivo e permita a instalação de fontes desconhecidas, se o Android pedir
 
-          **Atualizando:** esta versão é assinada com a chave de debug, que muda a cada
-          build. Para instalar uma versão nova, **desinstale a anterior primeiro**
-          (o progresso salvo no app é apagado).
+          **Atualizando:** esta versão é assinada com a chave de release do app. Uma versão
+          nova instala por cima da anterior e o progresso salvo permanece.
+
+          Se o Android recusar a atualização porque o app já instalado foi assinado com outra
+          chave (as versões antigas usavam a chave de debug, que mudava a cada build),
+          **desinstale uma vez** e instale de novo. Essa desinstalação apaga o progresso;
+          as atualizações seguintes não pedem isso.
 
           Link fixo para a versão mais recente:
           https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/miagames.apk

@@ -4,6 +4,58 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Assinatura de release. android/key.properties não vai para o git.
+// Sem ele, um build local usa a chave de debug e avisa. No CI,
+// REQUIRE_RELEASE_SIGNING=true faz o build falhar em vez de publicar essa chave.
+val keystoreProperties = java.util.Properties()
+val keystorePropertiesFile = rootProject.file("key.properties")
+val hasReleaseKeystore = keystorePropertiesFile.exists()
+if (hasReleaseKeystore) {
+    keystoreProperties.load(java.io.FileInputStream(keystorePropertiesFile))
+}
+
+fun keystoreProperty(name: String): String {
+    val value = keystoreProperties.getProperty(name)
+    if (value.isNullOrEmpty()) {
+        throw org.gradle.api.GradleException(
+            "android/key.properties está incompleto: falta '$name'.",
+        )
+    }
+    return value
+}
+
+val releaseStoreFile = if (hasReleaseKeystore) {
+    val storePath = keystoreProperty("storeFile")
+    // Absoluto, ou relativo a android/app/ (módulo deste build).
+    val store = file(storePath)
+    if (!store.exists()) {
+        throw org.gradle.api.GradleException(
+            "Keystore não encontrado em '$storePath' " +
+                "(caminho absoluto, ou relativo a android/app/).",
+        )
+    }
+    store
+} else {
+    null
+}
+
+val requireReleaseSigning = System.getenv("REQUIRE_RELEASE_SIGNING") == "true"
+if (!hasReleaseKeystore) {
+    if (requireReleaseSigning) {
+        throw org.gradle.api.GradleException(
+            "REQUIRE_RELEASE_SIGNING=true, mas android/key.properties não existe. " +
+                "O CI não pode gerar um APK assinado com a chave de debug. " +
+                "Configure os segredos ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, " +
+                "ANDROID_KEY_PASSWORD e ANDROID_KEY_ALIAS (veja o README).",
+        )
+    }
+    logger.warn(
+        "AVISO: sem android/key.properties, o APK de release será assinado com a chave de debug. " +
+            "Não publique esse APK: a chave muda entre máquinas e o Android não atualiza por cima. " +
+            "Veja \"Assinatura do APK\" no README.",
+    )
+}
+
 android {
     namespace = "com.miagames.miagames"
     compileSdk = flutter.compileSdkVersion
@@ -29,11 +81,24 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (releaseStoreFile != null) {
+            create("release") {
+                keyAlias = keystoreProperty("keyAlias")
+                keyPassword = keystoreProperty("keyPassword")
+                storePassword = keystoreProperty("storePassword")
+                storeFile = releaseStoreFile
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (releaseStoreFile != null) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 }

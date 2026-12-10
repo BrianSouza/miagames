@@ -17,6 +17,11 @@ sealed class GameMessage {
 
     return switch (data['type']) {
       'NAVIGATE_BACK' => const NavigateBack(),
+      // Mensagem torta ainda é fatal: o jogo pediu ajuda, não dá para ignorar.
+      'FATAL' => GameFatal(switch (data['message']) {
+        final String text => text,
+        _ => '',
+      }),
       'SPEAK' => switch (data['text']) {
         final String text when text.trim().isNotEmpty => Speak(text),
         _ => null,
@@ -31,6 +36,15 @@ sealed class GameMessage {
 /// O jogo pediu para voltar à Home.
 class NavigateBack extends GameMessage {
   const NavigateBack();
+}
+
+/// O jogo avisou que não conseguiu continuar (script que não carregou,
+/// exceção ou promessa rejeitada). A tela mostra a Mia e um jeito de voltar.
+class GameFatal extends GameMessage {
+  const GameFatal(this.message);
+
+  /// Detalhe para o log. A criança não vê isso.
+  final String message;
 }
 
 /// O jogo pediu para o Flutter falar um texto (a voz do navegador não

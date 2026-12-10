@@ -76,6 +76,25 @@ void main() {
     expect(backs, 1);
   });
 
+  test('FATAL avisa a tela, e sem callback não derruba a sessão', () async {
+    final reasons = <String>[];
+    final watching = GameSession(
+      game: gameRegistry.first,
+      difficulty: GameDifficulty.level2,
+      narrator: narrator,
+      store: store,
+      onNavigateBack: () {},
+      onFatal: reasons.add,
+    );
+
+    await watching.handle('{"type":"FATAL","message":"script"}');
+    await session.handle('{"type":"FATAL","message":"script"}');
+
+    expect(reasons, ['script']);
+    expect(narrator.spoken, isEmpty);
+    expect(backs, 0);
+  });
+
   test('mensagens inválidas são ignoradas', () async {
     await session.handle('lixo');
     await session.handle('{"type":"GAME_COMPLETE","stars":9}');
