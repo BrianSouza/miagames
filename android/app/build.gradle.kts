@@ -1,3 +1,6 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -7,11 +10,13 @@ plugins {
 // Assinatura de release. android/key.properties não vai para o git.
 // Sem ele, um build local usa a chave de debug e avisa. No CI,
 // REQUIRE_RELEASE_SIGNING=true faz o build falhar em vez de publicar essa chave.
-val keystoreProperties = java.util.Properties()
+// Imports no topo: o compilador do Gradle não resolve java.util / java.io
+// escritos por extenso neste script.
+val keystoreProperties = Properties()
 val keystorePropertiesFile = rootProject.file("key.properties")
 val hasReleaseKeystore = keystorePropertiesFile.exists()
 if (hasReleaseKeystore) {
-    keystoreProperties.load(java.io.FileInputStream(keystorePropertiesFile))
+    keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
 
 fun keystoreProperty(name: String): String {
